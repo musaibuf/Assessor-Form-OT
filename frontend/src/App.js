@@ -276,7 +276,7 @@ function App() {
     
     try {
       // Replace with your actual backend URL
-      await axios.post('https://catalyst-backend.onrender.com/api/submit', {
+      await axios.post('https://assessor-form-ot-backend.onrender.com/api/submit', {
         participant: selectedParticipant,
         scores: scores,
         comments: comments
