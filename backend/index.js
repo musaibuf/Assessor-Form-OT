@@ -31,7 +31,8 @@ app.get('/', (req, res) => {
 });
 
 app.post('/api/submit', async (req, res) => {
-    const { participant, scores, comments } = req.body;
+    // Destructure assessorName
+    const { assessorName, participant, scores, comments } = req.body;
 
     try {
         const client = await auth.getClient();
@@ -39,12 +40,13 @@ app.post('/api/submit', async (req, res) => {
         const spreadsheetId = process.env.SPREADSHEET_ID;
 
         // --- UPDATED COLUMN MAPPING ---
+        // Order: Assessor Name, Name, CNIC, Region, Dealership, Cognitive..., Self-Leadership..., Interpersonal...
         const rowData = [
-            // Participant Info
+            assessorName || "Unknown",
             participant.name,
             participant.cnic,
-            participant.dealership,
             participant.region,
+            participant.dealership,
             
             // 1. Cognitive Skills
             scores["Problem Solving"] || "",
@@ -55,7 +57,7 @@ app.post('/api/submit', async (req, res) => {
             scores["Social Media"] || "",
             comments.cognitive || "",
 
-            // 2. Self-Leadership (NEW)
+            // 2. Self-Leadership
             scores["Leadership & Conflict Management"] || "",
             scores["Resilience"] || "",
             scores["Personal Effectiveness & Time Management"] || "",
@@ -71,7 +73,7 @@ app.post('/api/submit', async (req, res) => {
         await googleSheets.spreadsheets.values.append({
             auth,
             spreadsheetId,
-            range: "Sheet1!A:S", // Range extended to Column S
+            range: "Sheet1!A:T", // Range extended to Column T (20 columns)
             valueInputOption: "USER_ENTERED",
             resource: { values: [rowData] },
         });
